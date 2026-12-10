@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0f3554">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pong">
+<title>Pong de poche</title>
+<meta name="claude:search" content="Un jeu de Pong classique pour téléphone, où l'on peut mettre des photos de sa galerie sur les raquettes, joué en mode portrait contre l'ordinateur. On fait glisser le doigt pour déplacer sa raquette en bas de l'écran ; le premier à 7 points gagne. Terrain bleu façon table de ping-pong avec lignes blanches, trois niveaux de difficulté, sons et vibrations. Jeu d'arcade rétro, tennis de table, casse-tête réflexe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: joueur, rétro, sans fioriture : un jeu qu'on lance d'un pouce
+   IDEA: une vraie table de ping-pong vue du dessus, posée dans un boîtier d'arcade
+   PICTURE: le terrain lui-même, plein écran, filet au milieu, score géant en filigrane
+   COLOUR and TYPE: bleu de table #1d5f8f, lignes blanches, raquette joueur rouge #ff4d3d, ordi jaune #ffd23f ; Press Start 2P pour score et titres, Inter pour le texte
+   LAYOUT: un seul écran, terrain centré au ratio 9:16, bandeau score en haut, menus en surimpression */
+:root{color-scheme:light dark;--bg:light-dark(#0f3554,#08131d);--table:#1d5f8f;--line:#f4f8fb;--me:#ff4d3d;--cpu:#ffd23f;--ink:#f4f8fb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+.px{font-family:"Press Start 2P",ui-monospace,monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{height:100dvh;padding-top:max(10px,env(safe-area-inset-top))!important;padding-bottom:max(10px,env(safe-area-inset-bottom))!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px}
+.hud{display:flex;align-items:center;justify-content:space-between;gap:12px;width:var(--w);font-size:12px}
+.hud b{font-weight:400}.cpu{color:var(--cpu)}.me{color:var(--me)}
+.hud button{font:inherit;color:var(--ink);background:rgba(255,255,255,.12);border:0;border-radius:10px;min-width:44px;min-height:44px;padding:0 12px;cursor:pointer}
+.hud button:focus-visible,.menu button:focus-visible{outline:3px solid var(--cpu);outline-offset:2px}
+.court{position:relative;width:var(--w);height:var(--h);border-radius:14px;overflow:hidden;box-shadow:0 0 0 6px #0b2236,0 18px 40px rgba(0,0,0,.45)}
+.court canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+</style>
+<div class="app" id="app">
+  <div class="hud px">
+    <span><b class="cpu" id="lCpu">ORDI</b> <span id="sCpu">0</span></span>
+    <button id="pauseBtn" aria-label="Pause">II</button>
+    <span><span id="sMe">0</span> <b class="me" id="lMe">TOI</b></span>
+  </div>
+  <div class="court" id="court">
+    <canvas id="cv" aria-label="Terrain de jeu"></canvas>
+<style>
+.menu{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;overflow-y:auto;gap:14px;padding:24px;text-align:center;background:rgba(8,26,42,.78);backdrop-filter:blur(3px)}
+.menu[hidden]{display:none}
+.menu h1{margin:0 0 4px;font-size:clamp(22px,7vw,32px);line-height:1.3;color:var(--line)}
+.menu h1 span{color:var(--cpu)}
+.menu p{margin:0;max-width:30ch;font-size:15px;opacity:.9}
+.lv{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.menu button{font:inherit;min-height:48px;padding:0 18px;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:transparent;color:var(--line);cursor:pointer}
+.lv button[aria-pressed=true]{background:var(--line);color:#0f3554;border-color:var(--line)}
+.go{font-family:"Press Start 2P",monospace!important;font-size:14px!important;background:var(--me)!important;border-color:var(--me)!important;padding:0 26px!important;min-height:56px!important}
+.small{font-size:13px!important;opacity:.75}
+.ph{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.ph label{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 14px 0 6px;border-radius:24px;border:2px solid rgba(255,255,255,.35);cursor:pointer;font-size:14px}
+.ph label:focus-within{outline:3px solid var(--cpu);outline-offset:2px}
+.ph input{position:absolute;opacity:0;width:1px;height:1px}
+.ph i{width:36px;height:36px;border-radius:50%;background:#0b2236 center/cover;border:2px solid var(--c)}
+.gift{display:flex;flex-direction:column;gap:8px;width:100%;max-width:300px;padding:12px;border-radius:14px;background:rgba(255,255,255,.08)}
+.gift[hidden]{display:none}
+.gift input{font:16px Inter,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid rgba(255,255,255,.3);background:rgba(0,0,0,.25);color:var(--line);-webkit-user-select:text;user-select:text}
+.gift input:focus{outline:3px solid var(--cpu);outline-offset:1px}
+.gift .lk{background:var(--cpu)!important;color:#0f3554!important;border-color:var(--cpu)!important;font-weight:600}
+.ph .rm{font-size:12px!important;min-height:36px!important;padding:0 12px!important}
+</style>
+    <div class="menu" id="menu">
+      <h1 class="px" id="mTitle">PONG<br><span>DE POCHE</span></h1>
+      <p id="mText">Fais glisser ton doigt pour bouger ta raquette rouge. Premier à 7 points. Ajoute des photos de ta galerie si tu veux : elles restent sur ton téléphone.</p>
+      <div class="lv" id="lv">
+        <button data-l="0" aria-pressed="false">Facile</button>
+        <button data-l="1" aria-pressed="true">Normal</button>
+        <button data-l="2" aria-pressed="false">Difficile</button>
+      </div>
+      <button class="go" id="goBtn">JOUER</button>
+      <div class="ph">
+        <label style="--c:var(--me)"><i id="pvMe"></i><span>Ta photo</span><input type="file" accept="image/*" data-who="me"></label>
+        <label style="--c:var(--cpu)"><i id="pvCpu"></i><span>Photo de l'ordi</span><input type="file" accept="image/*" data-who="cpu"></label>
+      </div>
+      <button class="rm" id="rmBtn" hidden>Retirer les photos</button>
+      <div class="gift" id="gift" hidden>
+        <input id="nMe" maxlength="12" placeholder="Prénom du copain (bas)" autocomplete="off">
+        <input id="nCpu" maxlength="12" placeholder="Nom de l'adversaire (haut)" autocomplete="off">
+        <button class="lk" id="linkBtn">Créer le lien à envoyer</button>
+        <p class="small" id="linkMsg" style="margin:0"></p>
+      </div>
+      <p class="small" id="mRec"></p>
+    </div>
+  </div>
+</div>
+<script>
+{
+const W=360,H=640,PW=72,PH=12,BR=7,WIN=7;
+const LEVELS=[{cpu:3.2,err:34,start:4.6},{cpu:4.6,err:18,start:5.4},{cpu:6.4,err:6,start:6.2}];
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),court=document.getElementById('court'),app=document.getElementById('app');
+const menu=document.getElementById('menu'),mTitle=document.getElementById('mTitle'),mText=document.getElementById('mText'),mRec=document.getElementById('mRec');
+const goBtn=document.getElementById('goBtn'),pauseBtn=document.getElementById('pauseBtn'),sMe=document.getElementById('sMe'),sCpu=document.getElementById('sCpu');
+let level=1,state='menu',me,cpu,ball,score,serveTimer=0,flash=0,target=W/2,keys={},audio=null,last=0,trail=[];
+let rec={w:0,l:0};
+const photos={me:null,cpu:null};
+function setPhoto(who,url){
+  const pv=document.getElementById(who==='me'?'pvMe':'pvCpu');
+  if(!url){photos[who]=null;pv.style.backgroundImage='';try{localStorage.removeItem('pong-photo-'+who)}catch(e){}}
+  else{const im=new Image();im.onload=()=>{photos[who]=im;draw()};im.src=url;pv.style.backgroundImage=`url("${url}")`}
+  const any=!!(photos.me||photos.cpu||url);document.getElementById('rmBtn').hidden=!any;document.getElementById('gift').hidden=!any;
+}
+try{rec=JSON.parse(localStorage.getItem('pong-rec'))||rec;level=+(localStorage.getItem('pong-lv')??1)}catch(e){}
+
+function fit(){
+  const r=app.getBoundingClientRect(),aw=Math.min(r.width-20,520),ah=r.height-20-54;
+  let w=aw,h=w*16/9;if(h>ah){h=ah;w=h*9/16}
+  app.style.setProperty('--w',w+'px');app.style.setProperty('--h',h+'px');
+  const d=Math.min(window.devicePixelRatio||1,3);cv.width=Math.round(w*d);cv.height=Math.round(h*d);
+  ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);draw();
+}
+const ro=new ResizeObserver(fit);ro.observe(app);
+
+function beep(f,d=.06,type='square',v=.08){
+  if(!audio)return;try{const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;
+  g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+d);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch(e){}
+}
+function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+
+function reset(){me={x:W/2,y:H-40};cpu={x:W/2,y:40,aim:0};score={me:0,cpu:0};updScore();serve(Math.random()<.5?1:-1)}
+function serve(dir){
+  const L=LEVELS[level],a=(Math.random()*.6-.3);
+  ball={x:W/2,y:H/2,vx:Math.sin(a)*L.start,vy:Math.cos(a)*L.start*dir,sp:L.start};
+  serveTimer=55;trail=[];cpu.aim=(Math.random()*2-1)*L.err;
+}
+function updScore(){sMe.textContent=score.me;sCpu.textContent=score.cpu}
+
+function hit(p,dir){
+  const off=Math.max(-1,Math.min(1,(ball.x-p.x)/(PW/2))),ang=off*1.05;
+  ball.sp=Math.min(ball.sp*1.06,15);
+  ball.vx=Math.sin(ang)*ball.sp;ball.vy=Math.cos(ang)*ball.sp*dir;
+  ball.y=p.y+dir*(PH/2+BR+1);cpu.aim=(Math.random()*2-1)*LEVELS[level].err;
+}
+
+function step(k){
+  if(keys.ArrowLeft)target=me.x-9;if(keys.ArrowRight)target=me.x+9;
+  me.x+=(target-me.x)*Math.min(1,.45*k);me.x=Math.max(PW/2,Math.min(W-PW/2,me.x));
+  const L=LEVELS[level],goal=(ball.vy<0?ball.x:W/2)+cpu.aim,dx=goal-cpu.x;
+  cpu.x+=Math.max(-L.cpu*k,Math.min(L.cpu*k,dx));cpu.x=Math.max(PW/2,Math.min(W-PW/2,cpu.x));
+  if(serveTimer>0){serveTimer-=k;return}
+  ball.x+=ball.vx*k;ball.y+=ball.vy*k;
+  trail.push({x:ball.x,y:ball.y});if(trail.length>8)trail.shift();
+  if(ball.x<BR){ball.x=BR;ball.vx*=-1;beep(330,.04)}
+  if(ball.x>W-BR){ball.x=W-BR;ball.vx*=-1;beep(330,.04)}
+  if(ball.vy>0&&ball.y+BR>=me.y-PH/2&&ball.y-BR<=me.y+PH/2&&Math.abs(ball.x-me.x)<=PW/2+BR){hit(me,-1);beep(520);buzz(12)}
+  if(ball.vy<0&&ball.y-BR<=cpu.y+PH/2&&ball.y+BR>=cpu.y-PH/2&&Math.abs(ball.x-cpu.x)<=PW/2+BR){hit(cpu,1);beep(440)}
+  if(ball.y>H+20){point('cpu')}else if(ball.y<-20){point('me')}
+}
+function point(who){
+  score[who]++;updScore();flash=1;
+  if(who==='me'){beep(660,.15,'triangle',.12);setTimeout(()=>beep(880,.18,'triangle',.12),110)}else{beep(160,.25,'sawtooth',.08);buzz([30,40,30])}
+  if(score[who]>=WIN){end(who==='me');return}
+  serve(who==='me'?-1:1);
+}
+function end(won){
+  state='over';if(won)rec.w++;else rec.l++;
+  try{localStorage.setItem('pong-rec',JSON.stringify(rec))}catch(e){}
+  mTitle.innerHTML=won?'GAGNÉ<br><span>BRAVO !</span>':'PERDU<br><span>REVANCHE ?</span>';
+  mText.textContent=`Score final : ${score.me} à ${score.cpu}.`;goBtn.textContent='REJOUER';showMenu();
+}
+function showMenu(){menu.hidden=false;mRec.textContent=(rec.w+rec.l)?`Bilan : ${rec.w} victoire${rec.w>1?'s':''}, ${rec.l} défaite${rec.l>1?'s':''}`:'';
+  [...document.querySelectorAll('#lv button')].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===level))}
+
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)}
+function draw(){
+  if(!me)reset();
+  ctx.fillStyle='#1d5f8f';ctx.fillRect(0,0,W,H);
+  const g=ctx.createRadialGradient(W/2,H/2,40,W/2,H/2,H*.7);g.addColorStop(0,'rgba(255,255,255,.10)');g.addColorStop(1,'rgba(0,0,0,.22)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(244,248,251,.9)';ctx.lineWidth=4;ctx.strokeRect(10,10,W-20,H-20);
+  ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(W/2,10);ctx.lineTo(W/2,H-10);ctx.strokeStyle='rgba(244,248,251,.35)';ctx.stroke();
+  ctx.fillStyle='rgba(244,248,251,.85)';ctx.fillRect(0,H/2-3,W,6);
+  ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(0,H/2+3,W,4);
+  ctx.font='64px "Press Start 2P", monospace';ctx.textAlign='center';ctx.fillStyle='rgba(255,210,63,.13)';ctx.fillText(score.cpu,W/2,H/2-60);
+  ctx.fillStyle='rgba(255,77,61,.13)';ctx.textBaseline='top';ctx.fillText(score.me,W/2,H/2+60);ctx.textBaseline='alphabetic';
+  for(const [p,c] of [[cpu,'#ffd23f'],[me,'#ff4d3d']]){
+    ctx.fillStyle='rgba(0,0,0,.25)';rr(p.x-PW/2+3,p.y-PH/2+5,PW,PH,6);ctx.fill();
+    ctx.fillStyle=c;rr(p.x-PW/2,p.y-PH/2,PW,PH,6);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.45)';rr(p.x-PW/2+6,p.y-PH/2+2,PW-12,3,2);ctx.fill();
+    const im=photos[p===me?'me':'cpu'];
+    if(im){const R=19,cy=p.y+(p===me?-1:1)*(R+2);
+      ctx.save();ctx.beginPath();ctx.arc(p.x,cy,R,0,7);ctx.closePath();ctx.clip();
+      const sc=Math.max(2*R/im.width,2*R/im.height);ctx.drawImage(im,p.x-im.width*sc/2,cy-im.height*sc/2,im.width*sc,im.height*sc);ctx.restore();
+      ctx.lineWidth=3;ctx.strokeStyle=c;ctx.beginPath();ctx.arc(p.x,cy,R,0,7);ctx.stroke()}
+  }
+  trail.forEach((t,i)=>{ctx.fillStyle=`rgba(255,255,255,${(i+1)/trail.length*.25})`;ctx.beginPath();ctx.arc(t.x,t.y,BR*(i+1)/trail.length,0,7);ctx.fill()});
+  if(serveTimer<=0||Math.floor(serveTimer/8)%2===0){
+    ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.arc(ball.x+3,ball.y+4,BR,0,7);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ball.x,ball.y,BR,0,7);ctx.fill();
+  }
+  if(flash>0){ctx.fillStyle=`rgba(255,255,255,${flash*.25})`;ctx.fillRect(0,0,W,H);flash=Math.max(0,flash-.06)}
+}
+function loop(t){
+  const k=last?Math.min((t-last)/16.67,3):1;last=t;
+  if(state==='play')step(k);draw();requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+function start(){
+  try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume&&audio.resume()}catch(e){}
+  if(state!=='pause')reset();
+  state='play';menu.hidden=true;last=0;beep(600,.08);
+}
+goBtn.addEventListener('click',start);
+document.getElementById('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;level=+b.dataset.l;
+  try{localStorage.setItem('pong-lv',level)}catch(e){};if(state==='pause'){state='menu';goBtn.textContent='JOUER'}showMenu()});
+pauseBtn.addEventListener('click',()=>{if(state==='play'){state='pause';mTitle.innerHTML='PAUSE';mText.textContent=`${score.me} à ${score.cpu}. Changer de niveau recommence la partie.`;goBtn.textContent='REPRENDRE';showMenu()}else if(state==='pause')start()});
+
+function toCourt(e){const r=court.getBoundingClientRect();return (e.clientX-r.left)/r.width*W}
+court.addEventListener('pointerdown',e=>{if(state==='play'){target=toCourt(e);court.setPointerCapture(e.pointerId)}});
+court.addEventListener('pointermove',e=>{if(state==='play'&&(e.pointerType!=='mouse'||e.buttons||true))target=toCourt(e)});
+addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' '){e.preventDefault();state==='play'||state==='pause'?pauseBtn.click():start()}});
+addEventListener('keyup',e=>{keys[e.key]=false});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pauseBtn.click()});
+document.querySelectorAll('.ph input').forEach(inp=>inp.addEventListener('change',()=>{
+  const f=inp.files&&inp.files[0];if(!f)return;const who=inp.dataset.who,rd=new FileReader();
+  rd.onload=()=>{const im=new Image();im.onload=()=>{
+    const N=160,cv2=document.createElement('canvas');cv2.width=cv2.height=N;const c2=cv2.getContext('2d'),m=Math.min(im.width,im.height);
+    c2.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,N,N);const url=cv2.toDataURL('image/jpeg',.85);
+    try{localStorage.setItem('pong-photo-'+who,url)}catch(e){}setPhoto(who,url)};im.src=rd.result};
+  rd.readAsDataURL(f);inp.value=''}));
+document.getElementById('rmBtn').addEventListener('click',()=>{setPhoto('me',null);setPhoto('cpu',null)});
+for(const w of ['me','cpu']){try{const u=localStorage.getItem('pong-photo-'+w);if(u)setPhoto(w,u)}catch(e){}}
+const b64u=d=>d.split(',')[1].replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+function unb64u(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return 'data:image/jpeg;base64,'+t}
+function full(im){const N=128,c=document.createElement('canvas');c.width=c.height=N;c.getContext('2d').drawImage(im,0,0,N,N);return c.toDataURL('image/jpeg',.75).split(',')[1]}
+function shrink(im){const N=64,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.beginPath();x.arc(N/2,N/2,N/2,0,7);x.clip();x.fillStyle='#1d5f8f';x.fillRect(0,0,N,N);x.drawImage(im,0,0,N,N);return b64u(c.toDataURL('image/jpeg',.45))}
+const clean=v=>v.replace(/[.#]/g,'').trim().slice(0,12);
+const linkMsg=document.getElementById('linkMsg');
+document.getElementById('linkBtn').addEventListener('click',async()=>{
+  const btn=document.getElementById('linkBtn');if(btn.disabled)return;btn.disabled=true;linkMsg.textContent='Préparation du lien…';
+  let url;
+  try{
+    const body={me:photos.me?'data:image/jpeg;base64,'+full(photos.me):'',cpu:photos.cpu?'data:image/jpeg;base64,'+full(photos.cpu):'',nm:clean(document.getElementById('nMe').value),nc:clean(document.getElementById('nCpu').value)};
+    const r=await fetch('/api/partie',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+    const d=await r.json();if(!r.ok||!d.id)throw new Error(d.error||'erreur');
+    url=location.origin+location.pathname+'?c='+d.id;
+  }catch(e){linkMsg.textContent='Impossible de créer le lien. Vérifie ta connexion et réessaie.';btn.disabled=false;return}
+  btn.disabled=false;
+  try{if(navigator.share){await navigator.share({title:'Pong de poche',text:'Une partie de Pong t\'attend !',url});linkMsg.textContent='Lien envoyé.';return}}catch(e){if(e&&e.name==='AbortError'){linkMsg.textContent=url;return}}
+  try{await navigator.clipboard.writeText(url);linkMsg.textContent='Lien copié : '+url}catch(e){linkMsg.textContent=url}
+});
+let giftNames=null;
+function applyGift(me,cpu,nm,nc){
+  if(me)setPhoto('me',me);if(cpu)setPhoto('cpu',cpu);
+  if(nm)document.getElementById('lMe').textContent=nm.toUpperCase();
+  if(nc)document.getElementById('lCpu').textContent=nc.toUpperCase();
+  if(nm||nc){giftNames=[nm||'Toi',nc||"l'ordi"];giftTitle()}
+}
+(function(){const c=new URLSearchParams(location.search).get('c');if(!c)return;
+  mText.textContent='Chargement de ta partie…';
+  fetch('/api/partie?id='+encodeURIComponent(c)).then(r=>r.json().then(d=>[r.ok,d])).then(([ok,d])=>{
+    if(!ok){mText.textContent=d.error==='partie expirée'?'Cette partie a expiré (plus de 7 jours). Tu peux quand même jouer !':'Partie introuvable. Tu peux quand même jouer !';return}
+    const img=v=>typeof v==='string'&&v.startsWith('data:image/jpeg;base64,')?v:'';
+    applyGift(img(d.me),img(d.cpu),String(d.nm||'').slice(0,12),String(d.nc||'').slice(0,12));
+  }).catch(()=>{mText.textContent='Pas de connexion : partie non chargée.'});
+})();
+(function(){const h=location.hash;if(!h.startsWith('#g='))return;
+  try{const [a,b,c,d]=h.slice(3).split('.');if(a)setPhoto('me',unb64u(a));if(b)setPhoto('cpu',unb64u(b));
+    const nm=decodeURIComponent(c||''),nc=decodeURIComponent(d||'');
+    if(nm)document.getElementById('lMe').textContent=nm.toUpperCase();
+    if(nc)document.getElementById('lCpu').textContent=nc.toUpperCase();
+    if(nm||nc)giftNames=[nm||'Toi',nc||"l'ordi"];
+  }catch(e){}})();
+function giftTitle(){if(!giftNames)return;mTitle.textContent='';mTitle.append(giftNames[0].toUpperCase(),document.createElement('br'));const sp=document.createElement('span');sp.textContent='CONTRE '+giftNames[1].toUpperCase();mTitle.append(sp);mText.textContent='Une partie t\'attend. Fais glisser ton doigt pour bouger ta raquette. Premier à 7 points.'}
+giftTitle();
+showMenu();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
