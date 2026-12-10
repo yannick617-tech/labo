@@ -198,6 +198,14 @@ function start(){
   if(state!=='pause')newGame();state='play';menu.hidden=true;last=0;
 }
 goBtn.addEventListener('click',start);
+function unlockAudio(){
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+    if(audio.state!=='running')audio.resume();
+    const b=audio.createBuffer(1,1,22050),s=audio.createBufferSource();s.buffer=b;s.connect(audio.destination);s.start(0);
+  }catch(e){}
+}
+for(const ev of ['touchend','click','pointerdown','keydown'])addEventListener(ev,unlockAudio,{passive:true});
 pauseBtn.addEventListener('click',()=>{if(state==='play'){state='pause';mTitle.innerHTML='Pause';mText.textContent=`Score : ${score}, vague ${wave}.`;goBtn.textContent='REPRENDRE';showMenu()}else if(state==='pause')start()});
 function toCourt(e){const r=court.getBoundingClientRect();return (e.clientX-r.left)/r.width*W}
 court.addEventListener('pointerdown',e=>{if(state==='play'){tx=toCourt(e);try{court.setPointerCapture(e.pointerId)}catch(_){}}});
