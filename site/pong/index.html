@@ -199,9 +199,20 @@ function draw(){
   }
   if(flash>0){ctx.fillStyle=`rgba(255,255,255,${flash*.25})`;ctx.fillRect(0,0,W,H);flash=Math.max(0,flash-.06)}
 }
+let intro=0;
+function drawIntro(){
+  ctx.fillStyle='rgba(8,26,42,.55)';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.fillStyle='#fff';
+  ctx.font='15px "Press Start 2P", monospace';
+  if(giftNames){ctx.fillStyle='#ff4d3d';ctx.fillText(giftNames[0].toUpperCase(),W/2,H/2-90);ctx.fillStyle='#fff';ctx.fillText('CONTRE',W/2,H/2-60);ctx.fillStyle='#ffd23f';ctx.fillText(giftNames[1].toUpperCase(),W/2,H/2-30)}
+  ctx.fillStyle='#fff';ctx.font='72px "Press Start 2P", monospace';ctx.fillText(Math.max(1,Math.ceil(intro/60)),W/2,H/2+70);
+  ctx.font='11px "Press Start 2P", monospace';ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillText('GLISSE TON DOIGT',W/2,H-110);
+}
+function autoStart(){reset();menu.hidden=true;state='intro';intro=180;last=0}
 function loop(t){
   const k=last?Math.min((t-last)/16.67,3):1;last=t;
-  if(state==='play')step(k);draw();requestAnimationFrame(loop);
+  if(state==='play')step(k);
+  if(state==='intro'){intro-=k;if(intro<=0){state='play';beep(880,.12)}else if(Math.ceil(intro/60)!==Math.ceil((intro+k)/60))beep(600,.08)}
+  draw();if(state==='intro')drawIntro();requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 
@@ -211,13 +222,14 @@ function start(){
   state='play';menu.hidden=true;last=0;beep(600,.08);
 }
 goBtn.addEventListener('click',start);
+addEventListener('pointerdown',()=>{try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume&&audio.resume()}catch(e){}},{passive:true});
 document.getElementById('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;level=+b.dataset.l;
   try{localStorage.setItem('pong-lv',level)}catch(e){};if(state==='pause'){state='menu';goBtn.textContent='JOUER'}showMenu()});
 pauseBtn.addEventListener('click',()=>{if(state==='play'){state='pause';mTitle.innerHTML='PAUSE';mText.textContent=`${score.me} à ${score.cpu}. Changer de niveau recommence la partie.`;goBtn.textContent='REPRENDRE';showMenu()}else if(state==='pause')start()});
 
 function toCourt(e){const r=court.getBoundingClientRect();return (e.clientX-r.left)/r.width*W}
-court.addEventListener('pointerdown',e=>{if(state==='play'){target=toCourt(e);court.setPointerCapture(e.pointerId)}});
-court.addEventListener('pointermove',e=>{if(state==='play'&&(e.pointerType!=='mouse'||e.buttons||true))target=toCourt(e)});
+court.addEventListener('pointerdown',e=>{if(state==='play'||state==='intro'){target=toCourt(e);court.setPointerCapture(e.pointerId)}});
+court.addEventListener('pointermove',e=>{if((state==='play'||state==='intro')&&(e.pointerType!=='mouse'||e.buttons||true))target=toCourt(e)});
 addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' '){e.preventDefault();state==='play'||state==='pause'?pauseBtn.click():start()}});
 addEventListener('keyup',e=>{keys[e.key]=false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pauseBtn.click()});
@@ -255,6 +267,7 @@ function applyGift(me,cpu,nm,nc){
   if(nm)document.getElementById('lMe').textContent=nm.toUpperCase();
   if(nc)document.getElementById('lCpu').textContent=nc.toUpperCase();
   if(nm||nc){giftNames=[nm||'Toi',nc||"l'ordi"];giftTitle()}
+  autoStart();
 }
 (function(){const c=new URLSearchParams(location.search).get('c');if(!c)return;
   mText.textContent='Chargement de ta partie…';
