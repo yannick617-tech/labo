@@ -103,43 +103,239 @@ function tint(c,col){let m=tints.get(c);if(!m){m={};tints.set(c,m)}if(m[col])ret
   const t=document.createElement('canvas');t.width=c.width;t.height=c.height;const x=t.getContext('2d');x.drawImage(c,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,t.width,t.height);m[col]=t;return t}
 
 /* ---------- robots ---------- */
-const BODY=[['5d5c70','8b8a9c'],['4a6a68','8aa8a0'],['5e3e24','8a5e34'],['3a5a8a','7ab0e0']];
-function rRoll(v,f){const [b,h]=BODY[v%4];return{c:mk(10,12,x=>{
-  F(x,'2b2a38',1,8,8,4);for(let i=0;i<3;i++)F(x,'5d5c70',1+((i*3+f)%8),11,1,1);E(x,'3f3e52',2.5,10,1.5,1.5);E(x,'3f3e52',7.5,10,1.5,1.5);
-  F(x,b,1,2,8,6);F(x,h,1,2,8,1);F(x,'1b1a24',5,3,4,2);F(x,'e8503a',7,3,2,1);F(x,'2b2a38',2,5,3,1);F(x,h,2,0,1,2);F(x,'e8503a',2,0,1,1)}),ex:8,ey:4}}
-function rScout(v,f){const [b,h]=BODY[(v+1)%4];return{c:mk(12,8,x=>{
-  const L=f?[2,3,8,9]:[1,4,7,10];for(const a of L)F(x,'3f3e52',a,5,1,3);
-  F(x,h,1,2,9,3);F(x,b,1,4,9,1);F(x,b,9,1,3,3);F(x,'e8503a',11,2,1,1);F(x,h,0,1,1,2)}),ex:12,ey:3}}
-function rTank(v,f){return{c:mk(14,13,x=>{
-  F(x,'1b1a24',0,9,14,4);for(const a of [2,6,10])E(x,'3f3e52',a+1,11,1.5,1.5);for(let i=0;i<14;i+=3)F(x,'5d5c70',(i+f)%14,9,1,1);
-  F(x,'3f3e52',1,3,12,6);F(x,'5d5c70',1,3,12,1);for(let i=0;i<12;i+=2)F(x,i%4?'0d0b10':'e8c048',1+i,7,2,2);
-  F(x,'5d5c70',4,0,6,3);F(x,'e8503a',8,1,2,1);F(x,'8b8a9c',10,1,4,1)}),ex:10,ey:2}}
-function rDrone(f){return{c:mk(11,6,x=>{
-  if(f){F(x,'8b8a9c',0,0,4,1);F(x,'8b8a9c',7,0,4,1)}else{F(x,'8b8a9c',1,0,2,1);F(x,'8b8a9c',8,0,2,1)}
-  F(x,'3f3e52',2,1,7,1);E(x,'5d5c70',5.5,3.5,3,2);F(x,'8b8a9c',4,2,3,1);F(x,'e8503a',5,4,1,1)}),ex:6,ey:5}}
-function rMini(f){return{c:mk(7,4,x=>{for(const a of f?[0,2,4,6]:[1,3,5])F(x,'3f3e52',a,2,1,2);F(x,'5d5c70',1,0,5,2);F(x,'e8503a',5,0,1,1)}),ex:6,ey:1}}
+/* ===== Robots v2 : silhouettes et couleurs propres à chaque type ===== */
+// Rouleur : cyclope orange sur monoroue
+function nRoll(v,f){const B=[['e07a2a','a8302c','5a1a1e'],['c08a50','8a5e34','5e3e24'],['e8c048','8a5e34','5e3e24']][v%3];return{c:mk(13,15,x=>{
+  E(x,'1b1a24',6.5,12.5,4,2.4);for(let i=0;i<4;i++)F(x,'5d5c70',3+((i*2+f)%7),11,1,1);F(x,'8b8a9c',6,12,1,1);
+  F(x,'3f3e52',5,9,3,2);
+  E(x,B[0],6.5,5.5,6,5.2);E(x,B[1],6.5,7.5,5.5,3);E(x,B[0],6,4.6,5.2,3.6);F(x,'f4f2e8',3,2,2,1);
+  E(x,'0d0b10',8.6,5.2,2.9,2.9);E(x,'e8503a',9,5.2,1.9,1.9);F(x,'f8f070',9,4,1,1);
+  F(x,B[2],1,6,1,3);Ln(x,'5d5c70',1,[[4,1],[2,-1]]);F(x,'e8503a',1,-1,1,1)}),ex:10,ey:6}}
+// Éclaireur : chien-rapace jaune et noir, tout en jambes
+function nScout(v,f){return{c:mk(16,13,x=>{
+  const o=f?1:-1;
+  Ln(x,'3f3e52',1.5,[[5,7],[4-o,10],[5+o,12.5]]);Ln(x,'3f3e52',1.5,[[10,7],[11+o,10],[10-o,12.5]]);
+  F(x,'1b1a24',3+o,12,3,1);F(x,'1b1a24',9-o,12,3,1);
+  Ln(x,'e8c048',1.5,[[3,4],[0,2]]);
+  P(x,'e8c048',[[3,3],[12,3],[11,7],[4,7]]);F(x,'0d0b10',5,3,1,4);F(x,'0d0b10',8,3,1,4);F(x,'8a5e34',4,6,7,1);
+  F(x,'e8c048',11,1,2,3);
+  F(x,'e8c048',12,0,4,4);F(x,'0d0b10',13,1,3,1);F(x,'e8503a',14,1,2,1);F(x,'0d0b10',15,3,1,1)}),ex:15,ey:2}}
+// Blindé : char-marcheur vert avec bouclier frontal
+function nTank(v,f){return{c:mk(17,15,x=>{
+  F(x,'1b1a24',1,11,14,4);for(const a of [3,7,11])E(x,'3f3e52',a+.5,13,1.6,1.6);for(let i=0;i<14;i+=3)F(x,'5d5c70',1+((i+f)%14),11,1,1);
+  F(x,'2f4a2a',2,4,11,7);F(x,'4d6e3a',2,4,11,2);F(x,'1c2b1a',2,9,11,2);
+  F(x,'5d5c70',4,1,6,3);F(x,'8b8a9c',4,1,6,1);F(x,'3f3e52',9,2,5,1);
+  P(x,'5d5c70',[[12,2],[17,4],[17,12],[12,12]]);F(x,'8b8a9c',12,2,1,10);
+  for(let i=0;i<4;i++)F(x,i%2?'0d0b10':'e8c048',13,4+i*2,4,2);
+  F(x,'e8503a',13,3,3,1)}),ex:15,ey:4}}
+// Drone : soucoupe bleue à hélices, phares cyan
+function nDrone(f){return{c:mk(15,9,x=>{
+  if(f){F(x,'c8c6d4',0,0,5,1);F(x,'c8c6d4',10,0,5,1)}else{F(x,'c8c6d4',1,0,3,1);F(x,'c8c6d4',11,0,3,1)}
+  F(x,'3f3e52',2,1,1,2);F(x,'3f3e52',12,1,1,2);
+  E(x,'3a5a8a',7.5,4.5,7,2.6);E(x,'7ab0e0',7.5,3.6,5,1.6);E(x,'1e2a48',7.5,6,5.5,1.4);
+  E(x,'c8e8f8',7.5,2.6,2,1.4);for(const a of [2,7,12])F(x,'7ab0e0',a,5,1,1);F(x,'e8503a',7,7,1,1)}),ex:8,ey:7}}
+// Mini : cafard rouge
+function nMini(f){return{c:mk(9,6,x=>{for(const a of f?[1,3,5,7]:[0,2,4,6])Ln(x,'3f3e52',1,[[a+.5,3],[a+(f?-.5:1.5),5.5]]);
+  E(x,'a8302c',4.5,2.6,3.6,2.2);F(x,'e8503a',3,1,3,1);F(x,'f8f070',7,2,1,1);Ln(x,'5d5c70',1,[[8,1],[9,0]])}),ex:8,ey:3}}
+
+/* Robots v3 : pixel par pixel */
+const CM3={k:'0d0b10',d:'3f3e52',m:'5d5c70',l:'8b8a9c',h:'c8c6d4',w:'f4f2e8',r:'e8503a',R:'a8302c',y:'e8c048',Y:'8a5e34',g:'4d6e3a',G:'2f4a2a',n:'1c2b1a',b:'7ab0e0'};
+function fromMap(rows,pal){const w=Math.max(...rows.map(r=>r.length));return mk(w,rows.length,x=>{rows.forEach((r,y)=>{for(let i=0;i<r.length;i++){const ch=r[i];if(ch!=='.'){x.fillStyle='#'+pal[ch];x.fillRect(i,y,1,1)}}})},false)}
+// Fantassin : petit humanoïde chromé, visière rouge, fusil
+const SOL_TOP=[
+"...kkkkk......",
+"..kmhwhmk.....",
+"..kmhhllk.....",
+"..kkkkrrk.....",
+"..kmlllmk.....",
+"...kkddk......",
+"..kmhhlmk.....",
+".kmhhllmmkkkkk",
+".kmlkkkkkddddk",
+".kmlklhhlkkkkk",
+".kdmkmmdkk....",
+"..kmlRRmk.....",
+"..kdmmmdk.....",
+"..kmlklmk.....",
+];
+const SOL_LEGS=[[
+"..kmk.kmk.....",
+".kmlk..kmk....",
+".kmk...kmlk...",
+"kmlk....kmk...",
+"kmmk....kmmk..",
+"kkkk....kkkk..",
+],[
+"..kmlmk.......",
+"..kmlmk.......",
+"...kmlk.......",
+"...kmlk.......",
+"..kmmmk.......",
+"..kkkkk.......",
+]];
+function nSol(v,f){const pal={...CM3};if(v===1){pal.h='c8e8f8';pal.l='7ab0e0';pal.m='3a5a8a'}if(v===2){pal.h='e8c8a0';pal.l='c08a50';pal.m='8a5e34'}
+  return{c:fromMap(SOL_TOP.concat(SOL_LEGS[f]),pal),ex:8,ey:4}}
+// Chien-robot : quadrupède mécanique, panneaux jaune et noir, visière
+const DOG_TOP=[
+"...........kk...",
+"..........kmk...",
+"..........kk....",
+".........kkkkkk.",
+".kkkkkkkkkmhhlk.",
+"kmhhhhhhhkrrrrk.",
+"kmlykyykykmmmdk.",
+"kdmmmmmmmdkkkk..",
+".kdmk..kdmk.....",
+];
+const DOG_LEGS=[[
+"kmk.....kmk.....",
+"kmk......kmk....",
+"kmmk......kmmk..",
+"kkkk......kkkk..",
+],[
+"..kmk.kmk.......",
+"..kmk.kmk.......",
+"..kmmkkmmk......",
+"..kkkkkkkk......",
+]];
+function nDog(v,f){return{c:fromMap(DOG_TOP.concat(DOG_LEGS[f]),CM3),ex:13,ey:5}}
+// Blindé : char-marcheur vert, bouclier rayé, long canon
+function nTank3(v,f){return{c:mk(21,15,x=>{
+  F(x,'1b1a24',1,11,14,4);for(const a of [3,7,11])E(x,'3f3e52',a+.5,13,1.6,1.6);for(let i=0;i<14;i+=3)F(x,'5d5c70',1+((i+f)%14),11,1,1);
+  F(x,'2f4a2a',2,4,11,7);F(x,'4d6e3a',2,4,11,2);F(x,'1c2b1a',2,9,11,2);
+  F(x,'5d5c70',3,0,7,4);F(x,'8b8a9c',3,0,7,1);F(x,'3f3e52',3,3,7,1);
+  F(x,'3f3e52',9,1,12,2);F(x,'8b8a9c',9,1,12,1);F(x,'1b1a24',19,0,2,4);
+  P(x,'5d5c70',[[12,4],[16,5],[16,12],[12,12]]);F(x,'8b8a9c',12,4,1,8);
+  F(x,'3f3e52',13,5,3,7);for(let i=0;i<3;i++)F(x,'8b8a9c',13,6+i*2,3,1);F(x,'1b1a24',15,5,1,7);
+  F(x,'e8503a',20,1,1,2)}),ex:21,ey:2}}
 
 /* ---------- boss ---------- */
-function bBroyeur(f){return{c:mk(31,20,x=>{
-  F(x,'1b1a24',0,13,26,7);for(const a of [3,8,13,18,23])E(x,'3f3e52',a,16.5,2.2,2.2);for(let i=0;i<26;i+=3)F(x,'5d5c70',(i+f)%26,13,1,1);
-  P(x,'3f3e52',[[2,13],[4,5],[22,5],[25,13]]);F(x,'5d5c70',5,6,16,1);for(let i=0;i<20;i+=2)F(x,i%4?'0d0b10':'e8c048',4+i,11,2,2);
-  F(x,'4a6a68',8,1,9,5);F(x,'8aa8a0',8,1,9,1);F(x,'e8503a',13,2,4,2);
-  P(x,'8b8a9c',[[25,6],[31,10],[25,14]]);for(let i=0;i<3;i++)Ln(x,'5d5c70',1,[[26+i*2,7+((i+f)%2)],[26+i*2,13-((i+f)%2)]])}),ex:16,ey:3}}
-function bAraignee(f){return{c:mk(28,18,x=>{
-  for(let i=0;i<4;i++){const o=(i+f)%2?1:-1,bx=8+i*4;Ln(x,'3f3e52',1.4,[[bx,8],[bx-4+o,3],[bx-6+o,17]])}
-  E(x,'5d5c70',14,8,8,5);E(x,'3f3e52',14,10,7,3);F(x,'e8c048',5,5,6,5);F(x,'0d0b10',6,6,1,3);F(x,'0d0b10',8,6,1,3);
-  E(x,'4a6a68',22,7,4,3);F(x,'e8503a',24,6,2,1);F(x,'e8503a',23,8,1,1);F(x,'e8503a',25,8,1,1)}),ex:25,ey:7}}
-function bCarrier(f){return{c:mk(32,14,x=>{
-  P(x,'3f3e52',[[0,7],[6,3],[26,3],[32,7],[26,11],[6,11]]);F(x,'5d5c70',8,2,14,2);F(x,'8b8a9c',8,2,14,1);F(x,'0d0b10',10,8,10,2);
-  E(x,f?'f8f070':'e07a2a',2.5,7,2,2);F(x,'e8503a',f?6:25,5,1,1);F(x,'e8503a',24,6,4,2)}),ex:27,ey:7}}
-function bNemesis(f){return{c:mk(24,30,x=>{
-  if(f){F(x,'3f3e52',6,20,4,10);F(x,'3f3e52',14,21,4,9)}else{F(x,'3f3e52',6,21,4,9);F(x,'3f3e52',14,20,4,10)}
-  F(x,'1b1a24',5,29,6,1);F(x,'1b1a24',13,29,6,1);F(x,'3f3e52',0,9,3,10);F(x,'8b8a9c',0,18,4,2);
-  P(x,'4a6a68',[[3,8],[21,8],[18,21],[6,21]]);F(x,'8aa8a0',4,8,16,1);F(x,'2a3a3a',7,17,10,2);
-  E(x,'e8503a',12,13,3.4,3.4);F(x,'f8f070',11,12,2,2);
-  F(x,'3f3e52',21,9,3,10);F(x,'8b8a9c',21,18,4,2);
-  F(x,'2b2a38',8,2,8,6);F(x,'e8503a',9,4,6,1);F(x,'5d5c70',11,0,2,2)}),ex:14,ey:5}}
-const BOSSDRAW=[bBroyeur,bAraignee,bCarrier,bNemesis];
+/* Boss v3 */
+function mirrorRows(L){return L.map(r=>r+r.split('').reverse().join(''))}
+// NÉMÉSIS : grand humanoïde chromé, visière et cœur rouges (vue de face, symétrique)
+const NEM_L=[
+"........kkk","......kkmhh",".....kmhhww",".....kmhhhh",".....kmhhhh",".....kmlkrl",".....kmllll","......kmmmd",".......kkdd",
+"..kkkkkkmlh",".kmhhhkmhwh",".kmhllkhlll",".kdmmkmlkdl",".kdlkkmllkd",".kmlk.kdlkd",".kmlk.kmlkr",".kmlk.kdmlk",".kddk..kdmm",
+"kmhlk...kmm","kmllk...kml","kkkkk..kmll","......kdmmm","......kmhlm","......kmllk"];
+const NEM_LEG=["......kmlk.","......kmhk.","......kmlk.","......kddk.","......kmlk.","......kmlk.",".....kmmmk.",".....kkkkk.","..........."];
+function nNem(f){
+  const top=mirrorRows(NEM_L),legs=[];
+  for(let r=0;r<8;r++){const a=NEM_LEG[r+(f?1:0)]||'...........',b=NEM_LEG[r+(f?0:1)]||'...........';legs.push(a+b.split('').reverse().join(''))}
+  return{c:fromMap(top.concat(legs),{...CM3,y:'f8f070'}),ex:10,ey:6}}
+// Le Broyeur : char lourd à foreuse, acier et rouille
+function nBroyeur(f){return{c:mk(34,22,x=>{
+  F(x,'1b1a24',1,15,25,7);for(const a of [3,8,13,18,23])E(x,'3f3e52',a+.5,18.5,2.3,2.3);for(let i=0;i<25;i+=3)F(x,'5d5c70',1+((i+f)%25),15,1,1);
+  P(x,'3f3e52',[[1,15],[3,6],[24,6],[27,15]]);F(x,'5d5c70',4,7,19,2);F(x,'8b8a9c',4,7,19,1);
+  F(x,'8a5e34',6,10,4,3);F(x,'5e3e24',15,11,5,2);F(x,'1b1a24',4,13,20,1);
+  F(x,'5d5c70',8,1,10,6);F(x,'8b8a9c',8,1,10,1);F(x,'3f3e52',8,5,10,1);F(x,'0d0b10',13,3,4,1);F(x,'e8503a',14,3,3,1);
+  F(x,'2b2a38',4,2,2,5);F(x,'2b2a38',20,3,2,4);
+  P(x,'8b8a9c',[[26,7],[34,11.5],[26,16]]);P(x,'c8c6d4',[[26,7],[34,11.5],[26,10]]);
+  for(let i=0;i<4;i++){const xx=27+i*2;Ln(x,'3f3e52',1,[[xx,8+((i+f)%2)],[xx+1,15-((i+f)%2)]])}
+  F(x,'5d5c70',24,8,3,7)}),ex:17,ey:4}}
+// L'Araignée : petite tête, gros abdomen, huit pattes coudées
+function nAraignee(f){return{c:mk(32,20,x=>{
+  const o=f?1:-1,legs=[[[16,11],[9,2],[3+o,19]],[[17,11],[12,1],[8-o,19]],[[19,11],[23,1],[24+o,19]],[[20,11],[27,3],[30-o,19]]];
+  legs.forEach((L,i)=>{Ln(x,i%2?'5d5c70':'3f3e52',1.6,L);F(x,'8b8a9c',Math.round(L[1][0]),Math.round(L[1][1]),1,1)});
+  E(x,'3f3e52',9,10,7.5,6);E(x,'5d5c70',8,8,5.5,3.2);F(x,'8b8a9c',6,6,4,1);
+  P(x,'e8503a',[[7,10],[11,10],[9,12]]);P(x,'e8503a',[[7,14],[11,14],[9,12]]);
+  F(x,f?'e8503a':'5a1a1e',1,9,1,2);
+  E(x,'5d5c70',19,11,4.5,3.4);E(x,'8b8a9c',18.5,9.6,3,1.3);
+  E(x,'3f3e52',24,11,2.6,2.4);F(x,'e8503a',25,10,1,1);F(x,'e8503a',26,11,1,1);F(x,'e8503a',25,12,1,1);
+  Ln(x,'8b8a9c',1,[[26,13],[27,15]])}),ex:26,ey:12}}
+// Le Porte-drones : coque grise, deux grands rotors, réacteurs bleus
+function nCarrier(f){return{c:mk(36,17,x=>{
+  for(const cx of [7,28]){F(x,'3f3e52',cx,2,1,5);if(f)F(x,'c8c6d4',cx-6,1,13,1);else{F(x,'c8c6d4',cx-3,1,7,1);F(x,'8b8a9c',cx-1,0,3,1)}F(x,'5d5c70',cx-1,1,3,1)}
+  P(x,'3f3e52',[[0,10],[7,6],[28,6],[36,10],[28,14],[7,14]]);P(x,'5d5c70',[[7,6],[28,6],[33,9],[3,9]]);F(x,'8b8a9c',9,6,17,1);
+  P(x,'2b2a38',[[14,13],[22,13],[19,16],[13,16]]);
+  F(x,'0d0b10',12,11,11,2);F(x,'2b2a38',12,11,11,1);
+  E(x,f?'c8e8f8':'7ab0e0',2.5,10,2.2,2.2);E(x,f?'c8e8f8':'7ab0e0',6,12.5,1.6,1.6);
+  F(x,'1b1a24',26,8,5,2);F(x,'e8503a',28,8,3,2)}),ex:30,ey:9}}
+// NÉMÉSIS v2 : machine de guerre voûtée, jambes de prédateur, griffes-lames
+function nNem2(f){return{c:mk(30,41,x=>{
+  const o=f?1:-1;
+  // bras arrière (côté opposé, sombre)
+  Ln(x,'1b1a24',2.6,[[15,10],[13,18],[20,24+o]]);P(x,'2b2a38',[[19,23+o],[24,23+o],[21,27+o]]);
+  // jambe arrière
+  Ln(x,'1b1a24',3.4,[[11,23],[6+o,31],[10+o,37]]);Ln(x,'2b2a38',3,[[10+o,37],[7+o,40],[14+o,40]]);
+  // bassin
+  P(x,'3f3e52',[[8,19],[18,19],[17,25],[9,25]]);
+  // jambe avant
+  Ln(x,'2b2a38',3.6,[[14,23],[19-o,30],[15-o,36]]);Ln(x,'5d5c70',1.2,[[14,23],[19-o,30],[15-o,36]]);P(x,'3f3e52',[[12-o,36],[18-o,36],[21-o,40],[11-o,40]]);
+  F(x,'a8302c',Math.round(18-o),29,1,2);
+  // pointes dorsales
+  for(const [a,b] of [[9,7],[8,11],[8,15]])P(x,'5d5c70',[[a+1,b],[a-5,b-3],[a+1,b+3]]);
+  // torse voûté
+  P(x,'3f3e52',[[8,7],[20,5],[22,12],[17,21],[9,21]]);P(x,'5d5c70',[[8,7],[20,5],[21,8],[9,10]]);F(x,'8b8a9c',10,7,8,1);
+  Ln(x,'a8302c',1,[[12,12],[15,15],[13,19]]);Ln(x,'a8302c',1,[[17,11],[18,14]]);F(x,'e8503a',14,14,1,1);
+  // épaulière à pointe
+  P(x,'5d5c70',[[16,5],[24,4],[25,9],[18,10]]);P(x,'8b8a9c',[[20,4],[22,0],[23,4]]);F(x,'8b8a9c',17,5,7,1);
+  // tête anguleuse
+  P(x,'2b2a38',[[20,10],[28,8],[30,12],[27,15],[21,15]]);P(x,'3f3e52',[[20,10],[28,8],[29,10],[21,12]]);Ln(x,'5d5c70',1.2,[[21,10],[17,7]]);
+  F(x,'0d0b10',23,11,6,2);F(x,'e8503a',24,11,1,1);F(x,'e8503a',27,11,1,1);F(x,'1b1a24',25,14,4,1);
+  // bras avant et griffes
+  Ln(x,'3f3e52',3,[[21,8],[19,17],[26,21-o]]);Ln(x,'8b8a9c',1,[[21,8],[19,16]]);
+  P(x,'c8c6d4',[[25,19-o],[30,18-o],[27,22-o]]);P(x,'8b8a9c',[[25,21-o],[30,23-o],[26,24-o]]);
+}),ex:25,ey:12}}
+// NÉMÉSIS v3 : sans ailerons, longs bras segmentés
+function tentacle(x,pts,col,joint,w){for(let i=0;i<pts.length-1;i++){Ln(x,col,w,[pts[i],pts[i+1]])}
+  pts.forEach(([a,b],i)=>{if(i&&i<pts.length-1){F(x,'0d0b10',Math.round(a)-1,Math.round(b)-1,3,3);F(x,joint,Math.round(a)-1,Math.round(b)-1,2,2)}})}
+function nNem3(f){return{c:mk(40,42,x=>{
+  const o=f?1:-1;
+  // bras arrière segmenté (sombre)
+  tentacle(x,[[15,11],[18,18],[22,24],[27,29],[31,33+o],[34,36+o]],'1b1a24','3f3e52',2.4);
+  P(x,'2b2a38',[[33,35+o],[37,37+o],[34,40+o]]);
+  // jambe arrière
+  Ln(x,'1b1a24',3.4,[[11,23],[6+o,31],[10+o,37]]);Ln(x,'2b2a38',3,[[10+o,37],[7+o,41],[14+o,41]]);
+  P(x,'3f3e52',[[8,19],[18,19],[17,25],[9,25]]);
+  // jambe avant
+  Ln(x,'2b2a38',3.6,[[14,23],[19-o,30],[15-o,36]]);Ln(x,'5d5c70',1.2,[[14,23],[19-o,30],[15-o,36]]);P(x,'3f3e52',[[12-o,36],[18-o,36],[21-o,41],[11-o,41]]);
+  F(x,'a8302c',Math.round(18-o),29,1,2);
+  // torse voûté, sans pointes
+  P(x,'3f3e52',[[8,7],[20,5],[22,12],[17,21],[9,21]]);P(x,'5d5c70',[[8,7],[20,5],[21,8],[9,10]]);F(x,'8b8a9c',10,7,8,1);
+  for(let i=0;i<4;i++)F(x,'2b2a38',9,9+i*3,2,1);
+  Ln(x,'a8302c',1,[[12,12],[15,15],[13,19]]);Ln(x,'a8302c',1,[[17,11],[18,14]]);F(x,'e8503a',14,14,1,1);
+  // épaulière plate
+  P(x,'5d5c70',[[16,5],[24,4],[25,9],[18,10]]);F(x,'8b8a9c',17,5,7,1);F(x,'2b2a38',18,8,6,1);
+  // bras avant segmenté, long, terminé en griffes
+  tentacle(x,[[19,15],[24,19],[29,22],[33,26-o],[35,31-o],[34,35-o]],'3f3e52','8b8a9c',2.6);
+  Ln(x,'a8302c',1,[[25,20],[28,21.5]]);
+  P(x,'c8c6d4',[[32,34-o],[38,36-o],[34,39-o]]);P(x,'8b8a9c',[[33,36-o],[36,41-o],[32,40-o]]);
+  // tête anguleuse
+  P(x,'2b2a38',[[20,10],[28,8],[30,12],[27,15],[21,15]]);P(x,'3f3e52',[[20,10],[28,8],[29,10],[21,12]]);Ln(x,'5d5c70',1.2,[[21,10],[17,7]]);
+  F(x,'0d0b10',23,11,6,2);F(x,'e8503a',24,11,1,1);F(x,'e8503a',27,11,1,1);F(x,'1b1a24',25,14,4,1);
+}),ex:25,ey:12}}
+// NÉMÉSIS v4 : sans bosse, boiteuse (jambe arrière raide et traînée), 4 temps
+function nNem4(f){return{c:mk(40,43,x=>{
+  const dy=[0,1,2,1][f],sw=[0,1,2,1][f],bad=[[6,42],[7,42],[10,42],[8,42]][f],gk=[[19,30],[19,31],[18,32],[19,31]][f],gf=[[16,42],[15,42],[17,42],[16,42]][f];
+  // jambe raide abîmée (arrière), traînée
+  Ln(x,'1b1a24',3.4,[[11,24+dy],bad]);Ln(x,'2b2a38',1.2,[[11,24+dy],bad]);
+  F(x,'a8302c',Math.round((11+bad[0])/2),Math.round((24+dy+bad[1])/2),2,2);F(x,'f8f070',Math.round((11+bad[0])/2)+1,Math.round((24+dy+bad[1])/2)-1,1,1);
+  P(x,'2b2a38',[[bad[0]-3,bad[1]-1],[bad[0]+3,bad[1]-1],[bad[0]+4,bad[1]+1],[bad[0]-3,bad[1]+1]]);
+  if(f===2)for(let i=0;i<3;i++)F(x,'5d5c70',bad[0]-5-i*2,42,1,1);
+  // bras arrière segmenté
+  x.save();x.translate(0,dy);
+  tentacle(x,[[15,12],[18,19],[22,25],[26,30],[29+sw,34],[31+sw,37]],'1b1a24','3f3e52',2.8);
+  P(x,'2b2a38',[[30+sw,36],[34+sw,38],[31+sw,40]]);
+  x.restore();
+  // jambe valide
+  Ln(x,'2b2a38',3.6,[[14,24+dy],gk,gf]);Ln(x,'5d5c70',1.2,[[14,24+dy],gk,gf]);P(x,'3f3e52',[[gf[0]-3,gf[1]-1],[gf[0]+3,gf[1]-1],[gf[0]+5,gf[1]+1],[gf[0]-4,gf[1]+1]]);
+  x.save();x.translate(0,dy);
+  P(x,'3f3e52',[[8,19],[18,19],[17,25],[9,25]]);
+  // torse voûté, dos bas (plus de bosse)
+  P(x,'3f3e52',[[7,11],[19,9],[22,14],[17,22],[9,22]]);P(x,'5d5c70',[[7,11],[19,9],[20,11],[8,13]]);F(x,'8b8a9c',9,11,8,1);
+  for(let i=0;i<3;i++)F(x,'2b2a38',8,14+i*3,2,1);
+  Ln(x,'a8302c',1,[[12,14],[15,17],[13,20]]);F(x,'e8503a',14,16,1,1);
+  // bras avant segmenté, griffes au ras du sol
+  tentacle(x,[[19,15],[23,20],[27,24],[30,28],[32+sw,33],[33+sw,37]],'3f3e52','8b8a9c',3);
+  Ln(x,'a8302c',1,[[24,21],[27,23]]);
+  P(x,'c8c6d4',[[31+sw,36],[37+sw,38],[33+sw,40]]);P(x,'8b8a9c',[[32+sw,38],[35+sw,42-dy],[31+sw,41-dy]]);
+  // tête anguleuse, point le plus haut
+  P(x,'2b2a38',[[19,9],[27,7],[29,11],[26,14],[20,14]]);P(x,'3f3e52',[[19,9],[27,7],[28,9],[20,11]]);
+  F(x,'0d0b10',22,10,6,2);F(x,'e8503a',23,10,1,1);F(x,'e8503a',26,10,1,1);F(x,'1b1a24',24,13,4,1);
+  x.restore();
+}),ex:24,ey:11}}
+
+const BOSSDRAW=[nBroyeur,nAraignee,nCarrier,nNem4];
 
 /* ---------- tours et dôme ---------- */
 const ROT=16,ai=a=>((Math.round(a/(Math.PI*2)*ROT)%ROT)+ROT)%ROT;
@@ -286,8 +482,8 @@ function hud(){$('hud').style.visibility=state==='title'?'hidden':'visible';$('h
 function updRep(){repBtn.textContent=`RÉPARER ${REPAIR[0]}`;repBtn.disabled=money<REPAIR[0]||lives>=100||state!=='between'}
 function say(t){msg={t:'NÉMÉSIS > '+t,c:0,l:260}}
 function buildSprites(){
-  ZS={roll:[0,1,2,3].map(v=>[0,1].map(f=>rRoll(v,f))),scout:[0,1].map(v=>[0,1].map(f=>rScout(v,f))),tank:[[0,1].map(f=>rTank(0,f))],drone:[[0,1].map(rDrone)],mini:[[0,1].map(rMini)]};
-  for(let i=0;i<4;i++)if(!BS[i])BS[i]=[0,1].map(f=>BOSSDRAW[i](f));
+  ZS={roll:[0,1,2].map(v=>[0,1].map(f=>nSol(v,f))),scout:[[0,1].map(f=>nDog(0,f))],tank:[[0,1].map(f=>nTank3(0,f))],drone:[[0,1].map(nDrone)],mini:[[0,1].map(nMini)]};
+  for(let i=0;i<4;i++)if(!BS[i])BS[i]=i===3?[0,1,2,3].map(nNem4):[0,1].map(f=>BOSSDRAW[i](f));
 }
 function startLevel(i){
   L=i;lv=LEVELS[i];prep(lv);money=lv.money;lives=100;wave=0;queue=[];zs=[];towers=[];slotsT=lv.slots.map(()=>null);shells=[];fx=[];parts=[];flames=[];debris=[];sel=null;bossRef=null;hurtSaid=false;
@@ -339,6 +535,7 @@ function step(k){
     if(z.dead)continue;z.an+=k;if(z.flash>0)z.flash-=k;
     if(z.burnT>0){z.burnT-=k;hit(z,z.burnD*k,true,true);if(Math.random()<.25*k)flames.push({x:z.x+(Math.random()-.5)*8,y:z.y-(z.fly?22:6)-Math.random()*6,vx:0,vy:-.5,l:14,L:14});if(z.dead)continue}
     let sp=z.sp;if(z.boss)bossPower(z,k);if(z.slowT>0){z.slowT-=k;sp*=1-z.slowF}
+    if(z.boss&&L===3){const ph=Math.floor(z.an/12)%4;sp*=[1.5,1,.25,1][ph];if(ph===2&&z.lastPh!==2){shake=Math.max(shake,5);noise(.25,.1,180)}z.lastPh=ph}
     z.d+=sp*k;const p=posOn(z.P,z.d);z.x=p[0];z.y=p[1];if(Math.abs(p[2])>1)z.fx=p[2]>0?1:-1;
     if(z.d>=z.P.len-BASE_R){z.gone=true;lives=Math.max(0,lives-z.dmg);hud();shake=z.boss?24:10;fx.push({ty:'boom',x:z.x,y:z.y-(z.fly?16:4),R:z.boss?50:24,l:18,L:18});noise(.4,.12,600);buzz(40);if(z.boss)bossRef=null;
       if(lives<50&&!hurtSaid){hurtSaid=true;say(AI.hurt[Math.floor(Math.random()*AI.hurt.length)])}
@@ -499,7 +696,7 @@ function drawBg(){
 
 /* ================= rendu ================= */
 function spr(c,x,y,flip){if(flip){lc.save();lc.translate(x+c.width,y);lc.scale(-1,1);lc.drawImage(c,0,0);lc.restore()}else lc.drawImage(c,x,y)}
-function zSprite(z){const set=z.boss?BS[L]:ZS[z.t][z.v%ZS[z.t].length];return set[Math.floor(z.an/(z.t==='scout'||z.t==='mini'||z.t==='drone'?4:10))%2]}
+function zSprite(z){const set=z.boss?BS[L]:ZS[z.t][z.v%ZS[z.t].length],per=z.boss&&L===3?12:(z.t==='scout'||z.t==='mini'||z.t==='drone'?4:10);return set[Math.floor(z.an/per)%set.length]}
 function drawZ(z){
   const s=zSprite(z),c=s.c,lift=z.fly?12:0,px=Math.round(z.x/2-c.width/2),py=Math.round(z.y/2+5-c.height)-lift,fl=z.fx<0,cold=z.slowT>0;
   lc.fillStyle='rgba(0,0,0,.4)';lc.fillRect(px+2,py+lift+c.height-2,c.width-4,2);
